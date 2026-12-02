@@ -1164,6 +1164,32 @@ document.addEventListener("click", (e) => {
         .catch(() => notify("请使用浏览器的全屏快捷键 F11"));
   }
 });
+// Narrow layouts hide the arrow controls and disable 3D drag, so a swipe
+// anywhere on the archive overview steps columns (horizontal) or files (vertical).
+let swipeStart: { x: number; y: number } | null = null;
+document.addEventListener("touchstart", (e) => {
+  const target = e.target as Element;
+  swipeStart =
+    e.touches.length === 1 &&
+    mode === "archive" &&
+    !modal &&
+    !playground?.active &&
+    !viewer?.isOpen &&
+    document.documentElement.classList.contains("no-3d-mobile-drag") &&
+    !target.closest(".modal-backdrop, .tabbar, .system-nav, input, textarea, select")
+      ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+      : null;
+}, { passive: true });
+document.addEventListener("touchend", (e) => {
+  if (!swipeStart || mode !== "archive") return;
+  const dx = e.changedTouches[0].clientX - swipeStart.x;
+  const dy = e.changedTouches[0].clientY - swipeStart.y;
+  swipeStart = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 40) return;
+  if (Math.abs(dx) > Math.abs(dy)) stepColumn(dx < 0 ? 1 : -1);
+  else stepFile(dy < 0 ? 1 : -1);
+}, { passive: true });
+document.addEventListener("touchcancel", () => { swipeStart = null; });
 document.addEventListener("keydown", (e) => {
   if (!started) return;
   if (viewer?.isOpen) return;
