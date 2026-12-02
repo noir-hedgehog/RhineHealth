@@ -74,7 +74,8 @@ table.tbl .hi { color: #b54a2b; } table.tbl .lo { color: #2b6b8a; }
   .tabbar button small { display: block; font-size: 9px; letter-spacing: .14em; }
   .detail-ui { display: flex; flex-direction: column; overflow: auto; padding-bottom: 80px; }
   .detail-ui .object-caption { position: relative; top: auto; margin: 48px 16px 8px; min-height: 44px; }
-  .detail-ui .detail-content { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto; max-width: none; margin: 0 16px 24px; box-sizing: border-box; overflow-x: hidden; }
+  /* The top margin clears the absolutely positioned back button. */
+  .detail-ui .detail-content { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto; max-width: none; margin: 44px 8px 24px; padding: 14px 12px 16px; box-sizing: border-box; overflow-x: hidden; }
   #viewport:has(#stage[data-mode="boot"]) .tabbar, #viewport:has(#stage:not(.ready)) .tabbar { display: none; }
   .archive-ui { padding-bottom: 72px; }
   .archive-hint { display: none; }
