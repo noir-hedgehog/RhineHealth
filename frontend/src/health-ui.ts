@@ -855,7 +855,7 @@ export function parseHash(hash = location.hash): RouteResult {
     const rec = records.find((r) => r.kind === "medication" && String(r.ref.id) === parts[1]);
     return { lane: 3, openId: rec?.id };
   }
-  if (a === "care") return { lane: 2, list: "care" };
+  if (a === "care") return { lane: 2, list: "care", filter: parts[1] ? decodeURIComponent(parts[1]) : "" };
   if (a === "records") return { lane: 2, list: "records", filter: parts[1] ? decodeURIComponent(parts[1]) : "" };
   if ((a === "record" || a === "records") && parts[1] && /^\d+$/.test(parts[1])) {
     const rec = records.find((r) => r.kind === "record" && String(r.ref.id) === parts[1]);
@@ -895,18 +895,13 @@ export function listModalTitle(list: NonNullable<RouteResult["list"]>) {
 export function listModalBody(list: NonNullable<RouteResult["list"]>, filter = "") {
   const [en, cn] = listModalTitle(list);
   let body = "";
-  if (list === "care") {
-    body = `<div class="category-filters">${["", ...CATS].map((c) => `<button type="button" data-hash="#/records/${encodeURIComponent(c)}">${c || "全部"}</button>`).join("")}</div>
+  if (list === "care" || list === "records") {
+    body = `<div class="record-filters" role="group" aria-label="按分类筛选">${["", ...CATS].map((c) => `<button type="button" data-hash="#/${list}/${encodeURIComponent(c)}" aria-pressed="${c === filter}">${c || "全部"}</button>`).join("")}</div>
       <div class="result-header"><span>FILE / 档案</span><span>DEPARTMENT</span><span>DATE</span></div>
       <div class="search-results">${listRecords(filter)}</div>
       <div class="health-actions"><button type="button" class="solid-button" data-edit="record" data-id="">新建记录</button>
       <button type="button" class="export-button" data-hash="#/doctors">医生</button>
       <button type="button" class="export-button" data-hash="#/visits">就诊</button></div>`;
-  } else if (list === "records") {
-    body = `<div class="tabs-inline" id="record-cats">${["", ...CATS].map((c) => `<button type="button" data-cat="${escapeHtml(c)}" data-hash="#/records/${encodeURIComponent(c)}" class="${c === filter ? "on" : ""}">${c || "全部"}</button>`).join("")}</div>
-      <div class="result-header"><span>FILE / 档案</span><span>DEPARTMENT</span><span>DATE</span></div>
-      <div class="search-results">${listRecords(filter)}</div>
-      <div class="health-actions"><button type="button" class="solid-button" data-act="new-record" data-edit="record" data-id="">新建记录</button></div>`;
   } else if (list === "meds") {
     const act = bag.medications.filter((m) => m.active);
     body = `<h3>正在用</h3><div class="search-results">${act.map((m) => listRow(records.find((r) => r.kind === "medication" && r.ref.id === m.id), String(m.name), String(m.spec || ""), m.active ? "在用" : "")).join("") || "<p>没有正在用的药品。</p>"}
