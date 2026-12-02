@@ -33,7 +33,12 @@
 [data-layout="desktop"] .archive-navigation { left: 26.25%; }
 [data-layout="desktop"] .column-navigation { left: 52.34375%; }
 [data-layout="desktop"] .archive-hint { left: 26.302083%; }
-[data-layout="desktop"] .detail-content { left: 60.104167%; width: min(636px, 33.125%); max-height: calc(100% - 369px); overflow-y: auto; scrollbar-width: thin; }
+[data-layout="desktop"] .detail-content { left: 60.104167%; top: 261px; width: min(636px, 33.125%); max-height: calc(100% - 341px); overflow-y: auto; scrollbar-width: thin; }
+[data-layout="desktop"] .back-button { top: 208px; }
+/* The opening film keeps its reference header position; the app chrome sits higher. */
+#stage[data-layout="desktop"]:not([data-mode="boot"]) { --ui-brand-top: 36px; --ui-nav-top: 46px; }
+#stage[data-layout="desktop"]:not([data-mode="boot"]) > .brand { top: var(--ui-brand-top); }
+#stage[data-layout="desktop"]:not([data-mode="boot"]) > .system-nav { top: var(--ui-nav-top); }
 [data-layout="desktop"] .terminal-modal { max-width: calc(100% - 100px); }
 [data-layout="desktop"] .viewer-help, [data-layout="desktop"] .viewer-reset { width: 25%; }
 
@@ -101,6 +106,7 @@
 [data-layout="portrait"] .brand { transform: scale(.42) !important; }
 [data-layout="portrait"] .system-nav { gap: 8px; }
 [data-layout="portrait"] .archive-callout { left: var(--edge); top: auto; bottom: 160px; width: calc(100% - 2 * var(--edge)); }
+:is([data-layout="compact"], [data-layout="portrait"]) .archive-callout::before { inset: -12px -12px -6px; }
 [data-layout="portrait"] .archive-counter { bottom: 58px; }
 /* Swipe replaces the arrow controls on phones (see the touch handler in main.ts). */
 [data-layout="portrait"] :is(.file-open, .archive-navigation, .column-navigation) { display: none; }

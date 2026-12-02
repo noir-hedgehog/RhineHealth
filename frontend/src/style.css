@@ -413,6 +413,41 @@ button {
   left: 970px;
   top: 487px;
   width: 950px;
+  isolation: isolate;
+}
+/* Reading surface over the archive. Keep it the only blurred layer here. */
+.archive-callout::before {
+  content: "";
+  position: absolute;
+  top: -30px;
+  bottom: -22px;
+  left: -36px;
+  right: max(16px, calc(100% - 752px));
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(250, 247, 241, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 1px rgba(80, 75, 65, 0.06);
+  -webkit-backdrop-filter: blur(6px) saturate(1.05);
+  backdrop-filter: blur(6px) saturate(1.05);
+  transition: opacity 0.7s 0.2s;
+}
+[data-mode="archive"] .archive-callout::before {
+  opacity: 1;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .archive-callout::before {
+    background: rgba(246, 243, 237, 0.78);
+  }
+}
+#stage[data-super-performance="true"] .archive-callout::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: rgba(246, 243, 237, 0.78);
+}
+[data-ui-frost="true"] .archive-callout::before {
+  display: none;
 }
 .eyebrow {
   font-size: 12px;
