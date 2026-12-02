@@ -29,7 +29,7 @@
 
 ## 演示站（GitHub Pages）
 
-`frontend/` 里有一个纯前端的演示构建：用浏览器内的 mock API（`frontend/src/demo.ts`）代替 `server.py`，数据来自一份明显虚构的示例（名字都带「示例」），页面上有 **DEMO · 演示数据** 标记。它不会、也无法连接任何真实后端。
+`frontend/` 里有一个纯前端的演示构建：用浏览器内的 mock API（`frontend/src/demo.ts`）代替 `server.py`，数据来自一份明显虚构的示例（`frontend/src/demo-seed.ts`：4 位虚构家人，名字都带「示例」，含体检指标、用药打卡、75 天体征等，日期相对「今天」），页面上有 **DEMO · 演示数据** 标记。它不会、也无法连接任何真实后端。
 
 ```bash
 cd frontend
@@ -90,6 +90,7 @@ MEDICAL_DATA_DIR=$PWD/demo-data MEDICAL_PASSWORD=demo-pass-123 python3 server.py
 server.py            后端（静态文件 + /api/*，仅标准库）
 frontend/            前端源码（TypeScript + Vite + three.js，无 CDN）
   src/demo.ts        演示构建用的浏览器内 mock API（VITE_DEMO=1）
+  src/demo-seed.ts   演示用的虚构示例数据（4 位虚构家人、体检/用药/体征，日期相对「今天」）
 deploy/              systemd / nginx / env 示例模板
 scripts/             备份、虚构数据灌入、冒烟测试
 .github/workflows/   GitHub Pages 演示站发布
