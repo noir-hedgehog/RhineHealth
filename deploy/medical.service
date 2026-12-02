@@ -1,0 +1,22 @@
+[Unit]
+Description=Personal medical records (medical.example.com)
+After=network.target
+
+[Service]
+Type=simple
+User=medical
+Group=medical
+WorkingDirectory=/opt/health-os
+EnvironmentFile=/etc/health-os/medical.env
+ExecStart=/usr/bin/python3 /opt/health-os/server.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/health-os
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

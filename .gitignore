@@ -1,0 +1,29 @@
+# Never commit health data, secrets or build output
+/data/
+/demo-data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+/files/
+/uploads/
+*.env
+.env
+.env.*
+!.env.example
+!frontend/.env.demo
+!deploy/medical.env.example
+*.pem
+*.key
+*.bak
+*.tgz
+
+node_modules/
+__pycache__/
+*.pyc
+
+# Build output (built in CI / locally)
+/public/
+/demo-dist/
+frontend/release/
+.DS_Store

@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "健康档案 · PERSONAL HEALTH DATABASE",
+  "short_name": "健康档案",
+  "description": "个人健康档案终端。只做档案与用药记录，不提供诊断，不替代就医。",
+  "lang": "zh-CN",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e8e5e1",
+  "theme_color": "#e8e5e1",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
