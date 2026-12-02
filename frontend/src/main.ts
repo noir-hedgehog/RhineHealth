@@ -111,9 +111,9 @@ $("#stage").innerHTML = `
       <button type="button" data-nav="meds">药箱 <span class="k">+</span></button>
       <button type="button" data-nav="me">我的</button>
     </div>
-    <button data-action="search"><span class="nav-glyph">⌕</span> ARCHIVE INDEX <span class="key">/</span></button>
-    <button data-action="saved" aria-label="查看收藏档案" title="收藏档案">＋ SAVED <span id="saved-count">00</span></button>
-    <button class="settings-button" data-action="settings" aria-label="系统设置" title="系统设置"><span class="settings-glyph" aria-hidden="true">◷</span><span class="settings-label">设置</span></button>
+    <button class="nav-icon" data-action="search" aria-label="档案检索" title="档案检索 (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.25"/><path d="M15.2 15.2 20.5 20.5"/></svg></button>
+    <button class="nav-icon" data-action="saved" aria-label="查看收藏档案" title="收藏档案"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.25 3.75h11.5v16.5L12 16.1l-5.75 4.15z"/></svg><span id="saved-count" class="nav-count" hidden>0</span></button>
+    <button class="nav-icon settings-button" data-action="settings" aria-label="系统设置" title="系统设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/><rect x="13" y="5" width="4" height="4"/><rect x="6.5" y="10" width="4" height="4"/><rect x="14.5" y="15" width="4" height="4"/></svg></button>
   </nav>
   <button id="skip" class="skip" data-action="skip">ENTER SYSTEM <span>↗</span></button>
   <section id="boot" class="boot" aria-label="系统启动">
@@ -129,13 +129,13 @@ $("#stage").innerHTML = `
     <div class="archive-callout"><div class="eyebrow">INTERNAL DATABASE <span>／</span> <span id="archive-category">机构档案</span></div><button class="file-title" data-action="open">FILE NUMBER: <span id="selected-id">X-<span id="selected-code">001</span></span><span class="file-open">↗</span></button><div class="callout-rule"><i></i></div><div class="file-summary"><span id="selected-title">今日用药</span><span id="selected-clearance">TODAY</span></div><button class="read-file" data-action="open">ACCESS FILE <span>→</span></button></div>
     <div id="hover-label" class="hover-label" hidden>X-<span id="hover-code">001</span> / <span id="hover-title"></span></div>
     <div class="archive-counter"><span class="tiny-label">ARCHIVE / SELECT</span><div><span id="selected-number">01</span><i>/</i><span class="count-total">12</span></div></div>
-    <div class="archive-navigation"><button data-action="prev" aria-label="上一个档案">↑</button><div id="file-ticks" class="file-ticks"></div><button data-action="next" aria-label="下一个档案">↓</button></div>
+    <div class="archive-navigation"><div id="file-ticks" class="file-ticks"></div></div>
     <div class="column-navigation"><button data-action="column-prev" aria-label="上一列">←</button><div><span id="column-number">COLUMN <span id="column-index">03</span> / 05</span><strong id="column-name">机构档案</strong></div><button data-action="column-next" aria-label="下一列">→</button></div>
     <div class="archive-hint"><kbd>←</kbd> <kbd>→</kbd> 切换列 <span>／</span> <kbd>↑</kbd> <kbd>↓</kbd> 前后档案 <span>／</span> <kbd>ENTER</kbd> 读取</div>
   </section>
   <section id="detail-ui" class="detail-ui" aria-label="档案内容" hidden>
     <button class="back-button" data-action="back">← <span>ARCHIVE OVERVIEW</span><small>ESC</small></button>
-    <div class="object-caption"><span id="object-id">NO.001</span><div>INTERNAL DATABASE</div><small>DRAG TO INSPECT <span>↔</span></small><button class="viewer-open" data-action="model-viewer">360° 查看文档模型 <span>↗</span></button></div>
+    <div class="object-caption"><span id="object-id">NO.001</span><div>INTERNAL DATABASE</div><small>DRAG TO INSPECT <span>↔</span></small></div>
     <article id="detail-content" class="detail-content"></article>
   </section>
   <div class="powered">ADAPTED FROM <b>RHINELABUI</b><i></i></div>
@@ -693,8 +693,14 @@ function updateSelection(navigation?: ArchiveNavigation) {
     button.classList.toggle("selected", index === selected);
     button.setAttribute("aria-pressed", String(index === selected));
   });
-  $("#saved-count").textContent = String(saved.size).padStart(2, "0");
+  syncSavedCount();
   syncAppNav(lane);
+}
+function syncSavedCount() {
+  const count = $("#saved-count");
+  count.textContent = saved.size > 99 ? "99+" : String(saved.size);
+  count.hidden = saved.size === 0;
+  $("[data-action=\"saved\"]").setAttribute("aria-label", saved.size ? `查看收藏档案（${saved.size}）` : "查看收藏档案");
 }
 function replayBoot(forcePreview = false) {
   if (!ready) return;
@@ -725,7 +731,7 @@ function toggleSaved() {
   try {
     localStorage.setItem("rhine-saved", JSON.stringify([...saved]));
   } catch {}
-  $("#saved-count").textContent = String(saved.size).padStart(2, "0");
+  syncSavedCount();
   const button = $<HTMLButtonElement>('[data-action="bookmark"]');
   const added = saved.has(id);
   button.firstChild!.textContent = added
@@ -1681,7 +1687,7 @@ function mountDemoBadge() {
   badge.target = "_blank"; badge.rel = "noopener";
   badge.title = "演示版：全部为虚构数据，只保存在本浏览器。界面基于 RhineLabUI（MIT）";
   badge.innerHTML = "<b>DEMO</b> · 演示数据";
-  document.body.appendChild(badge);
+  $(".brand").appendChild(badge);
 }
 
 // Autofocus does not stop the effect; only real user interaction does.

@@ -328,7 +328,7 @@ button {
   z-index: 6;
   display: flex;
   align-items: center;
-  gap: 43px;
+  gap: 10px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.8s;
@@ -345,9 +345,48 @@ button {
 .system-nav button:hover {
   color: #9b7247;
 }
-.nav-glyph {
-  width: 23px;
-  height: 23px;
+.system-nav .nav-icon {
+  position: relative;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  transition: color 0.2s, background-color 0.2s;
+}
+.system-nav .nav-icon:hover {
+  background: rgba(155, 114, 71, 0.1);
+}
+.system-nav .nav-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.system-nav .nav-icon svg rect {
+  fill: currentColor;
+  stroke: none;
+}
+.nav-count {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: #30362a;
+  color: #f1efdf;
+  font-size: 9px;
+  line-height: 15px;
+  letter-spacing: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.nav-count[hidden] {
+  display: none;
 }
 .key {
   font-size: 11px;
@@ -361,9 +400,6 @@ button {
   line-height: 1;
   opacity: 0.6;
   margin-left: 6px;
-}
-.settings-glyph {
-  font-size: 27px;
 }
 .archive-ui {
   opacity: 0;
@@ -501,19 +537,10 @@ button {
   align-items: center;
   gap: 33px;
 }
-.archive-navigation > button {
-  width: 46px;
-  height: 46px;
-  font-size: 28px;
-  transition: background 0.3s;
-}
-.archive-navigation > button:hover {
-  background: #e4d5c1;
-}
 .column-navigation {
   position: absolute;
   left: 1005px;
-  bottom: 131px;
+  bottom: 52px;
   display: none;
   align-items: center;
   gap: 24px;
@@ -525,9 +552,16 @@ button {
   width: 46px;
   height: 46px;
   font-size: 24px;
+  transition: color 0.2s;
 }
-.column-navigation button:hover {
-  background: #e4d5c1;
+.column-navigation button:hover,
+.column-navigation button:focus-visible {
+  color: #9b7247;
+}
+.column-navigation button:focus-visible {
+  outline: none;
+  text-decoration: underline 2px;
+  text-underline-offset: 8px;
 }
 .column-navigation button:disabled {
   opacity: 0.25;
@@ -661,7 +695,7 @@ button {
 .back-button {
   position: absolute;
   left: 59px;
-  top: 289px;
+  top: 236px;
   pointer-events: auto;
   display: flex;
   align-items: center;
@@ -1017,14 +1051,12 @@ button {
   height: 26px;
 }
 /* Fixed geometry keeps the search symbol independent of font fallback metrics. */
-.nav-glyph,
 .search-field > span:first-child {
   position: relative;
   flex-shrink: 0;
   display: block;
   font-size: 0;
 }
-.nav-glyph::before,
 .search-field > span:first-child::before {
   content: "";
   position: absolute;
@@ -1036,7 +1068,6 @@ button {
   border-radius: 50%;
   box-sizing: border-box;
 }
-.nav-glyph::after,
 .search-field > span:first-child::after {
   content: "";
   position: absolute;
@@ -1667,7 +1698,7 @@ button {
   opacity: 1;
 }
 [data-mode="detail"] .powered {
-  bottom: 108px;
+  bottom: 58px;
 }
 [data-mode="detail"] .archive-ui {
   opacity: 0;
@@ -1858,24 +1889,6 @@ button {
 }
 
 /* Independent object study, using the archive's typography and warm field. */
-.viewer-open {
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 25px;
-  padding: 12px 0 8px;
-  border-bottom: 1px solid #8e897b;
-  font-size: 14px;
-  letter-spacing: 0.3px;
-}
-.viewer-open span {
-  font-size: 20px;
-}
-.viewer-open:hover {
-  color: #946b3c;
-  border-color: currentColor;
-}
 .model-viewer {
   position: absolute;
   inset: 0;
