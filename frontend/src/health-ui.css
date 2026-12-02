@@ -42,9 +42,16 @@ table.tbl .hi { color: #b54a2b; } table.tbl .lo { color: #2b6b8a; }
 .member-item.on { font-weight: 650; }
 .pill { font-size: 11px; border: 1px solid currentColor; padding: 0 6px; margin-left: 6px; }
 .result-row { display: grid; grid-template-columns: 1.4fr 1fr .7fr; gap: 12px; width: 100%; text-align: left; padding: 10px 0; border: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); background: none; color: inherit; cursor: pointer; font: inherit; }
-.tabs-inline { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
-.tabs-inline button, .category-filters button { font: inherit; color: inherit; background: none; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); padding: 4px 10px; cursor: pointer; }
-.tabs-inline button.on { background: #141714; color: #f3efe6; }
+.category-filters button { font: inherit; color: inherit; background: none; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); padding: 4px 10px; cursor: pointer; }
+.record-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+.record-filters button {
+  box-sizing: border-box; min-height: 34px; padding: 0 14px; display: inline-flex; align-items: center;
+  font: inherit; font-size: 13px; line-height: 1; letter-spacing: .04em; color: inherit; cursor: pointer;
+  background: none; border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  opacity: .62; transition: opacity .2s, border-color .2s, background-color .2s;
+}
+.record-filters button:hover { opacity: .9; }
+.record-filters button[aria-pressed="true"] { opacity: 1; border-color: currentColor; background: color-mix(in srgb, currentColor 7%, transparent); }
 .me-block h3 { margin: 18px 0 8px; font-size: 13px; letter-spacing: .16em; }
 
 /* Login on the entry plate */
