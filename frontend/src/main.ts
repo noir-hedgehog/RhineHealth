@@ -1171,8 +1171,9 @@ document.addEventListener("click", (e) => {
   }
 });
 // Narrow layouts hide the arrow controls and disable 3D drag, so a swipe
-// anywhere on the archive overview steps columns (horizontal) or files (vertical).
-let swipeStart: { x: number; y: number } | null = null;
+// anywhere on the archive overview steps columns (horizontal) or files (vertical),
+// and a tap on an archive selects it, or opens it when already selected.
+let swipeStart: { x: number; y: number; tappable: boolean } | null = null;
 document.addEventListener("touchstart", (e) => {
   const target = e.target as Element;
   swipeStart =
@@ -1183,18 +1184,25 @@ document.addEventListener("touchstart", (e) => {
     !viewer?.isOpen &&
     document.documentElement.classList.contains("no-3d-mobile-drag") &&
     !target.closest(".modal-backdrop, .tabbar, .system-nav, input, textarea, select")
-      ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+      ? { x: e.touches[0].clientX, y: e.touches[0].clientY, tappable: !target.closest("button, a, label, .brand, .archive-callout, .archive-counter, .system-footer") }
       : null;
 }, { passive: true });
 document.addEventListener("touchend", (e) => {
   if (!swipeStart || mode !== "archive") return;
   const dx = e.changedTouches[0].clientX - swipeStart.x;
   const dy = e.changedTouches[0].clientY - swipeStart.y;
+  const { tappable } = swipeStart;
   swipeStart = null;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 40) return;
+  const distance = Math.max(Math.abs(dx), Math.abs(dy));
+  if (distance < 10 && tappable && !modal && !viewer?.isOpen) {
+    // Suppress the synthetic click so it cannot land on the detail view that just opened.
+    if (scene?.activateAt(e.changedTouches[0].clientX, e.changedTouches[0].clientY)) e.preventDefault();
+    return;
+  }
+  if (distance < 40) return;
   if (Math.abs(dx) > Math.abs(dy)) stepColumn(dx < 0 ? 1 : -1);
   else stepFile(dy < 0 ? 1 : -1);
-}, { passive: true });
+}, { passive: false });
 document.addEventListener("touchcancel", () => { swipeStart = null; });
 document.addEventListener("keydown", (e) => {
   if (!started) return;
@@ -1554,6 +1562,10 @@ function bindScene(scene: ArchiveScene, cell?: { lane: number; row: number }) {
   scene.onSelect = (i, cell) => {
     if (mode !== "archive" || modal || viewer?.isOpen) return;
     select(i, cell ? { cell } : undefined);
+  };
+  scene.onOpenSelected = () => {
+    if (mode !== "archive" || modal || viewer?.isOpen) return;
+    openFile();
   };
   scene.onNavigate = (axis, direction) => {
     if (mode !== "archive" || modal || viewer?.isOpen) return;
