@@ -49,9 +49,10 @@ table.tbl .hi { color: #b54a2b; } table.tbl .lo { color: #2b6b8a; }
 
 /* Login on the entry plate */
 .entry-login { display: flex; flex-direction: column; gap: 10px; width: min(320px, 86vw); margin: 18px auto 0; text-align: left; }
-.entry-login label { font-size: 11px; letter-spacing: .16em; }
-.entry-login input { font: inherit; padding: 10px 12px; min-height: 44px; border: 1px solid currentColor; background: color-mix(in srgb, #fff 70%, transparent); color: inherit; }
-.entry-login button { min-height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; border: 1px solid currentColor; background: none; color: inherit; cursor: pointer; letter-spacing: .12em; }
+.entry-login .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.entry-login input { box-sizing: border-box; width: 100%; margin: 0; font: inherit; padding: 10px 14px; min-height: 44px; border: 1px solid currentColor; background: color-mix(in srgb, #fff 70%, transparent); color: inherit; }
+.entry-login input::placeholder { color: currentColor; opacity: .55; font-size: 12px; letter-spacing: .16em; }
+.entry-login button { box-sizing: border-box; width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; border: 1px solid currentColor; background: none; color: inherit; cursor: pointer; letter-spacing: .12em; }
 .entry-login #lerr { color: #8a3b2a; font-size: 13px; min-height: 1.2em; }
 
 /* App nav + mobile tab bar */

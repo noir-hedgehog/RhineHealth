@@ -22,6 +22,19 @@ export class InspectionOverlay {
   private point =
     this.root.querySelector<SVGCircleElement>("#inspection-point")!;
   private label = document.querySelector<HTMLElement>("#inspection-text")!;
+  // Runs every frame after other style writes; reading the host's client size
+  // here would force a synchronous layout, so track it with an observer.
+  private viewBox = "";
+  private cornersMarkup = "";
+  private host = document.querySelector<HTMLElement>("#three-scene")!;
+  private hostSize = { width: this.host.clientWidth, height: this.host.clientHeight };
+  private observer = new ResizeObserver(() => {
+    this.hostSize = { width: this.host.clientWidth, height: this.host.clientHeight };
+  });
+
+  constructor() {
+    this.observer.observe(this.host);
+  }
 
   render(
     frame: DecryptionFrame,
@@ -29,8 +42,11 @@ export class InspectionOverlay {
     showLabel: boolean,
     enabled = true,
   ) {
-    const host = document.querySelector<HTMLElement>("#three-scene")!;
-    this.root.setAttribute("viewBox", `0 0 ${host.clientWidth} ${host.clientHeight}`);
+    const viewBox = `0 0 ${this.hostSize.width} ${this.hostSize.height}`;
+    if (viewBox !== this.viewBox) {
+      this.viewBox = viewBox;
+      this.root.setAttribute("viewBox", viewBox);
+    }
     this.root.style.opacity =
       enabled && (frame.intervals.length || frame.markers > 0 || frame.point > 0)
         ? "1"
@@ -44,13 +60,17 @@ export class InspectionOverlay {
         .join(""),
     );
     this.corners.style.opacity = String(frame.markers);
-    this.corners.innerHTML =
+    const cornersMarkup =
       frame.markers > 0
         ? SCAN_CORNERS.map(([x, y]) => {
             const [px, py] = project(x, y);
             return `<rect x="${px - 4}" y="${py - 4}" width="8" height="8"/>`;
           }).join("")
         : "";
+    if (cornersMarkup !== this.cornersMarkup) {
+      this.cornersMarkup = cornersMarkup;
+      this.corners.innerHTML = cornersMarkup;
+    }
     const [cx, cy] = project(
       (SCAN_FROM[0] + SCAN_TO[0]) / 2,
       (SCAN_FROM[1] + SCAN_TO[1]) / 2,

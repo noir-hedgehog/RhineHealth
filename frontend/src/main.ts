@@ -376,6 +376,7 @@ function recordAccess() {
     id: records[selected].id,
     time: new Date().toLocaleTimeString("en-GB"),
   });
+  if (accessLog.length > 256) accessLog.length = 256;
 }
 function saveAudioPrefs() {
   try {
@@ -1163,6 +1164,32 @@ document.addEventListener("click", (e) => {
         .catch(() => notify("请使用浏览器的全屏快捷键 F11"));
   }
 });
+// Narrow layouts hide the arrow controls and disable 3D drag, so a swipe
+// anywhere on the archive overview steps columns (horizontal) or files (vertical).
+let swipeStart: { x: number; y: number } | null = null;
+document.addEventListener("touchstart", (e) => {
+  const target = e.target as Element;
+  swipeStart =
+    e.touches.length === 1 &&
+    mode === "archive" &&
+    !modal &&
+    !playground?.active &&
+    !viewer?.isOpen &&
+    document.documentElement.classList.contains("no-3d-mobile-drag") &&
+    !target.closest(".modal-backdrop, .tabbar, .system-nav, input, textarea, select")
+      ? { x: e.touches[0].clientX, y: e.touches[0].clientY }
+      : null;
+}, { passive: true });
+document.addEventListener("touchend", (e) => {
+  if (!swipeStart || mode !== "archive") return;
+  const dx = e.changedTouches[0].clientX - swipeStart.x;
+  const dy = e.changedTouches[0].clientY - swipeStart.y;
+  swipeStart = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 40) return;
+  if (Math.abs(dx) > Math.abs(dy)) stepColumn(dx < 0 ? 1 : -1);
+  else stepFile(dy < 0 ? 1 : -1);
+}, { passive: true });
+document.addEventListener("touchcancel", () => { swipeStart = null; });
 document.addEventListener("keydown", (e) => {
   if (!started) return;
   if (viewer?.isOpen) return;
@@ -1400,22 +1427,28 @@ function markGpuFrame() {
     gpuFence = null;
   }
 }
+// Exactly one rAF request may be outstanding. The watchdog below calls frame()
+// directly; if frame() requested unconditionally, every watchdog tick during a
+// stall (hidden tab, slow GPU) would fork another permanent render loop.
+let frameRequest = 0;
+function requestFrame() {
+  if (!frameRequest) frameRequest = requestAnimationFrame(onAnimationFrame);
+}
+function onAnimationFrame(ms: number) {
+  frameRequest = 0;
+  frame(ms);
+}
 function frame(ms: number) {
   if (frameBusy) {
-    requestAnimationFrame(frame);
+    requestFrame();
     return;
   }
   frameBusy = true;
   frameTicks++;
   rafWatch = typeof ms === "number" ? ms : performance.now();
-  if (!wallpaperFrame(ms)) {
+  if (!wallpaperFrame(ms) || document.hidden) {
     frameBusy = false;
-    requestAnimationFrame(frame);
-    return;
-  }
-  if (document.hidden) {
-    frameBusy = false;
-    requestAnimationFrame(frame);
+    requestFrame();
     return;
   }
   try {
@@ -1427,16 +1460,19 @@ function frame(ms: number) {
   } finally {
     frameBusy = false;
   }
-  requestAnimationFrame(frame);
+  requestFrame();
 }
 // Headless Chrome (and some WebViews) can stop delivering rAF when no
 // compositor surface is being presented. Keep the archive/detail film moving.
 if (typeof window !== "undefined") {
   window.setInterval(() => {
-    if (!started || !ready) return;
+    if (!started || !ready || document.hidden) return;
     if (performance.now() - rafWatch > 250 && !frameBusy && gpuIdle())
       frame(performance.now());
   }, 100);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && started) requestFrame();
+  });
 }
 function frameBody(ms: number) {
   workbench?.tick();
@@ -1648,6 +1684,27 @@ function mountDemoBadge() {
   document.body.appendChild(badge);
 }
 
+// Autofocus does not stop the effect; only real user interaction does.
+function typePlaceholder(input: HTMLInputElement, text: string) {
+  if (input.value || motionIsReduced() || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    input.placeholder = text;
+    return;
+  }
+  let n = 0;
+  let timer = 0;
+  const step = () => {
+    input.placeholder = text.slice(0, ++n);
+    if (n < text.length) timer = window.setTimeout(step, 180);
+  };
+  const stop = () => {
+    clearTimeout(timer);
+    input.placeholder = text;
+    for (const t of ["pointerdown", "keydown", "input"]) input.removeEventListener(t, stop);
+  };
+  for (const t of ["pointerdown", "keydown", "input"]) input.addEventListener(t, stop);
+  timer = window.setTimeout(step, 600);
+}
+
 async function ensureLogin() {
   try {
     const sess = await api.session();
@@ -1657,12 +1714,13 @@ async function ensureLogin() {
   const plate = document.createElement("form");
   plate.id = "lf";
   plate.className = "entry-login";
-  plate.innerHTML = `${DEMO ? '<p class="demo-login-note"><b>DEMO · 演示数据</b><br>纯前端静态演示，无服务器、无真实数据。口令随便填（已预填），直接进入即可。</p>' : ""}<label>访问口令<input type="password" name="pw" autocomplete="current-password" required autofocus${DEMO ? ' value="demo"' : ""}></label>
+  plate.innerHTML = `${DEMO ? '<p class="demo-login-note"><b>DEMO · 演示数据</b><br>纯前端静态演示，无服务器、无真实数据。口令随便填（已预填），直接进入即可。</p>' : ""}<label class="visually-hidden" for="lpw">访问口令</label><input id="lpw" type="password" name="pw" autocomplete="current-password" required autofocus${DEMO ? ' value="demo"' : ""}>
     <p id="lerr" hidden></p>
     <button type="submit">ENTER SYSTEM <span>↗</span></button>
     <p class="log-note">本站只做个人档案与用药记录，不提供诊断。</p>`;
   loading.appendChild(plate);
   loading.dataset.entry = "login";
+  typePlaceholder(plate.querySelector("#lpw") as HTMLInputElement, "访问口令");
   await new Promise<void>((resolve) => {
     plate.addEventListener("submit", async (ev) => {
       ev.preventDefault();
@@ -1836,7 +1894,7 @@ function completeStartup(silent: boolean) {
       target.focus({ preventScroll: true });
     }
   }, fade);
-  requestAnimationFrame(frame);
+  requestFrame();
   // Do not compete with entry audio/font downloads. Full offline installation
   // begins after startup is complete and remains atomic.
   setTimeout(() => void initPwa(notify), 1500);

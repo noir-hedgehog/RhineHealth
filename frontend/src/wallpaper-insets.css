@@ -2,7 +2,7 @@
    The renderer, game targets and model-attached inspection marks stay full size. */
 #stage {
   --ui-top: 0px; --ui-right: 0px; --ui-bottom: 0px; --ui-left: 0px;
-  --ui-brand-top: 114px; --ui-nav-top: 124px; --ui-footer-bottom: 35px;
+  --ui-brand-top: 64px; --ui-nav-top: 74px; --ui-footer-bottom: 35px;
   --ui-viewer-top: 58px; --ui-viewer-bottom: 68px; --ui-viewer-side: 60px; --ui-viewer-state: 37px;
   --ui-modal-clearance: 100px;
 }

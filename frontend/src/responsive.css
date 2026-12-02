@@ -105,12 +105,10 @@
 [data-layout="portrait"] .system-nav { gap: 8px; }
 [data-layout="portrait"] .system-nav button[data-action="search"] { font-size: 0; gap: 0; }
 [data-layout="portrait"] .system-nav button[data-action="saved"] { font-size: 10px; }
-[data-layout="portrait"] .archive-callout { left: var(--edge); top: auto; bottom: 205px; width: calc(100% - 2 * var(--edge)); }
+[data-layout="portrait"] .archive-callout { left: var(--edge); top: auto; bottom: 160px; width: calc(100% - 2 * var(--edge)); }
 [data-layout="portrait"] .archive-counter { bottom: 58px; }
-[data-layout="portrait"] .column-navigation { bottom: 58px; }
-[data-layout="portrait"] .archive-navigation { bottom: 124px; left: 50%; transform: translateX(-50%); gap: 6px; }
-[data-layout="portrait"] .file-ticks button { width: 27px; }
-[data-layout="portrait"] .file-ticks button:before { left: 12px; }
+/* Swipe replaces the arrow controls on phones (see the touch handler in main.ts). */
+[data-layout="portrait"] :is(.file-open, .archive-navigation, .column-navigation) { display: none; }
 [data-layout="portrait"] .back-button { top: 77px; }
 [data-layout="portrait"] .detail-content { left: var(--edge); right: var(--edge); width: auto; top: 54%; bottom: 40px; padding-top: 12px; border-top: 1px solid #aaa496; }
 [data-layout="portrait"] .object-caption { left: var(--edge); right: var(--edge); bottom: 46%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -195,8 +193,6 @@
 @media (max-width: 370px) {
   #stage[data-layout="portrait"] { --edge: max(14px, env(safe-area-inset-left), env(safe-area-inset-right)); }
   [data-layout="portrait"] .system-nav { gap: 0; }
-  [data-layout="portrait"] .column-navigation { gap: 2px; }
-  [data-layout="portrait"] .file-ticks button { width: 24px; }
   /* Narrow screens keep their 12px side insets, minus the top one now owned
      by the sticky bar. */
   [data-layout="portrait"] .terminal-modal { padding: 0 12px 12px; }
