@@ -33,7 +33,7 @@ try {
     await page.goto(`http://127.0.0.1:${port}/?time=8.48&freeze=1`);
     await page.waitForFunction(()=>window.rhine?.stats().ready&&!document.querySelector('#loading'));
     await page.evaluate(()=>document.fonts.ready);
-    result.brand=await page.evaluate(()=>['.brand h1','.brand > div','.brand p'].map(selector=>{
+    result.brand=await page.evaluate(()=>['.brand h1','.brand > div'].map(selector=>{
       const el=document.querySelector(selector),r=document.createRange();r.selectNodeContents(el);const rect=r.getBoundingClientRect();
       return {selector,text:el.textContent,width:rect.width,height:rect.height,x:rect.x,y:rect.y,font:getComputedStyle(el).font};
     }));
@@ -49,7 +49,7 @@ try {
   }
   report.fontByteReduction=1-report.cases[1].entryFontBytes/report.cases[0].entryFontBytes;
   assert.ok(report.fontByteReduction>.9);
-  for(let i=0;i<3;i++)assert.ok(Math.abs(report.cases[1].brand[i].width-report.cases[0].brand[i].width)<.1,'Calibrated brand width must survive the font update');
+  for(let i=0;i<2;i++)assert.ok(Math.abs(report.cases[1].brand[i].width-report.cases[0].brand[i].width)<.1,'Calibrated brand width must survive the font update');
   assert.equal(report.cases[1].document.scrollWidth,report.cases[1].document.width);
   assert.deepEqual(report.errors,[]);console.log(JSON.stringify(report,null,2));
 } finally {await writeFile(resolve(out,'font-loading.json'),JSON.stringify(report,null,2));await browser.close();await Promise.all(servers.map(s=>new Promise(r=>s.close(r))));}

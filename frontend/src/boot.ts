@@ -67,6 +67,8 @@ export class BootSequence {
     this.letters = mark.querySelector("text")!;
     this.letters.setAttribute("text-anchor", "start");
     this.letters.setAttribute("x", "20");
+    // Twelve letters of "RHINE HEALTH" must fit the 310-unit mark width.
+    this.letters.setAttribute("letter-spacing", "14");
     this.brandLines = Array.from(
       stage.querySelector(".brand")!.children,
     ) as HTMLElement[];
@@ -104,7 +106,7 @@ export class BootSequence {
       el.replaceChildren(ink);
     });
     this.poweredHTML = this.el(".powered").innerHTML;
-    new BootLettering(this.brandLines[0], ["brand"]).setText("HEALTH OS");
+    new BootLettering(this.brandLines[0], ["brand"]).setText("Rhine Health");
     // Bind after collecting the original ring paths. Phrase artwork also has
     // SVG paths, and must never be included in the scan's animated geometry.
     this.accessLettering = new BootLettering(this.el(".access-text"), ["access"]);
