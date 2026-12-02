@@ -66,7 +66,7 @@ export class BootSequence {
     symbols.remove();
     this.letters = mark.querySelector("text")!;
     this.letters.setAttribute("text-anchor", "start");
-    this.letters.setAttribute("x", "20");
+    this.letters.setAttribute("x", "17");
     // Twelve letters of "RHINE HEALTH" must fit the 310-unit mark width.
     this.letters.setAttribute("letter-spacing", "14");
     this.brandLines = Array.from(
