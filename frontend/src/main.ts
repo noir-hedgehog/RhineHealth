@@ -376,6 +376,7 @@ function recordAccess() {
     id: records[selected].id,
     time: new Date().toLocaleTimeString("en-GB"),
   });
+  if (accessLog.length > 256) accessLog.length = 256;
 }
 function saveAudioPrefs() {
   try {
@@ -1400,22 +1401,28 @@ function markGpuFrame() {
     gpuFence = null;
   }
 }
+// Exactly one rAF request may be outstanding. The watchdog below calls frame()
+// directly; if frame() requested unconditionally, every watchdog tick during a
+// stall (hidden tab, slow GPU) would fork another permanent render loop.
+let frameRequest = 0;
+function requestFrame() {
+  if (!frameRequest) frameRequest = requestAnimationFrame(onAnimationFrame);
+}
+function onAnimationFrame(ms: number) {
+  frameRequest = 0;
+  frame(ms);
+}
 function frame(ms: number) {
   if (frameBusy) {
-    requestAnimationFrame(frame);
+    requestFrame();
     return;
   }
   frameBusy = true;
   frameTicks++;
   rafWatch = typeof ms === "number" ? ms : performance.now();
-  if (!wallpaperFrame(ms)) {
+  if (!wallpaperFrame(ms) || document.hidden) {
     frameBusy = false;
-    requestAnimationFrame(frame);
-    return;
-  }
-  if (document.hidden) {
-    frameBusy = false;
-    requestAnimationFrame(frame);
+    requestFrame();
     return;
   }
   try {
@@ -1427,16 +1434,19 @@ function frame(ms: number) {
   } finally {
     frameBusy = false;
   }
-  requestAnimationFrame(frame);
+  requestFrame();
 }
 // Headless Chrome (and some WebViews) can stop delivering rAF when no
 // compositor surface is being presented. Keep the archive/detail film moving.
 if (typeof window !== "undefined") {
   window.setInterval(() => {
-    if (!started || !ready) return;
+    if (!started || !ready || document.hidden) return;
     if (performance.now() - rafWatch > 250 && !frameBusy && gpuIdle())
       frame(performance.now());
   }, 100);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && started) requestFrame();
+  });
 }
 function frameBody(ms: number) {
   workbench?.tick();
@@ -1836,7 +1846,7 @@ function completeStartup(silent: boolean) {
       target.focus({ preventScroll: true });
     }
   }, fade);
-  requestAnimationFrame(frame);
+  requestFrame();
   // Do not compete with entry audio/font downloads. Full offline installation
   // begins after startup is complete and remains atomic.
   setTimeout(() => void initPwa(notify), 1500);
