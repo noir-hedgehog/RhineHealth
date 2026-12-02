@@ -249,6 +249,7 @@ export class ArchiveScene {
   private displayHeight = 0;
   private layoutKind = "";
   onSelect?: (index: number, cell?: ArchiveCell) => void;
+  onOpenSelected?: () => void;
   onHover?: (index: number | null) => void;
   onNavigate?: (axis: "row" | "lane", direction: number) => void;
   constructor(
@@ -885,6 +886,15 @@ export class ArchiveScene {
     this.hoverCell = cell ? { ...cell } : null;
     this.onHover?.(cell ? fileAtCell(cell) : null);
   }
+  /** A click on the selected archive opens it; any other archive is selected. */
+  activateAt(x: number, y: number) {
+    if (!this.canBrowse()) return false;
+    const cell = this.pickCell(x, y);
+    if (!cell) return false;
+    if (sameCell(cell, this.selectedCell)) this.onOpenSelected?.();
+    else this.onSelect?.(fileAtCell(cell), cell);
+    return true;
+  }
   private pickCell(x: number, y: number) {
     const r = this.renderer.domElement.getBoundingClientRect();
     this.cursor.set(
@@ -1127,8 +1137,7 @@ export class ArchiveScene {
             };
           }
         } else if (!moved) {
-          const cell = this.pickCell(e.clientX, e.clientY);
-          if (cell) this.onSelect?.(fileAtCell(cell), cell);
+          this.activateAt(e.clientX, e.clientY);
         }
       }
       reset();
