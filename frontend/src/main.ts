@@ -1658,6 +1658,27 @@ function mountDemoBadge() {
   document.body.appendChild(badge);
 }
 
+// Autofocus does not stop the effect; only real user interaction does.
+function typePlaceholder(input: HTMLInputElement, text: string) {
+  if (input.value || motionIsReduced() || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    input.placeholder = text;
+    return;
+  }
+  let n = 0;
+  let timer = 0;
+  const step = () => {
+    input.placeholder = text.slice(0, ++n);
+    if (n < text.length) timer = window.setTimeout(step, 180);
+  };
+  const stop = () => {
+    clearTimeout(timer);
+    input.placeholder = text;
+    for (const t of ["pointerdown", "keydown", "input"]) input.removeEventListener(t, stop);
+  };
+  for (const t of ["pointerdown", "keydown", "input"]) input.addEventListener(t, stop);
+  timer = window.setTimeout(step, 600);
+}
+
 async function ensureLogin() {
   try {
     const sess = await api.session();
@@ -1667,12 +1688,13 @@ async function ensureLogin() {
   const plate = document.createElement("form");
   plate.id = "lf";
   plate.className = "entry-login";
-  plate.innerHTML = `${DEMO ? '<p class="demo-login-note"><b>DEMO · 演示数据</b><br>纯前端静态演示，无服务器、无真实数据。口令随便填（已预填），直接进入即可。</p>' : ""}<label>访问口令<input type="password" name="pw" autocomplete="current-password" required autofocus${DEMO ? ' value="demo"' : ""}></label>
+  plate.innerHTML = `${DEMO ? '<p class="demo-login-note"><b>DEMO · 演示数据</b><br>纯前端静态演示，无服务器、无真实数据。口令随便填（已预填），直接进入即可。</p>' : ""}<label class="visually-hidden" for="lpw">访问口令</label><input id="lpw" type="password" name="pw" autocomplete="current-password" required autofocus${DEMO ? ' value="demo"' : ""}>
     <p id="lerr" hidden></p>
     <button type="submit">ENTER SYSTEM <span>↗</span></button>
     <p class="log-note">本站只做个人档案与用药记录，不提供诊断。</p>`;
   loading.appendChild(plate);
   loading.dataset.entry = "login";
+  typePlaceholder(plate.querySelector("#lpw") as HTMLInputElement, "访问口令");
   await new Promise<void>((resolve) => {
     plate.addEventListener("submit", async (ev) => {
       ev.preventDefault();
