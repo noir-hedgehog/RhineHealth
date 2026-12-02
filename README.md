@@ -3,7 +3,7 @@
 > 想要一个**开源的蚂蚁阿福**：能自己托管、数据在自己手里、**受控**地管理健康数据与吃药等行为。
 > An open-source, self-hostable, access-controlled personal/family health record & medication tracker (think "Ant Afu", but you own the data).
 
-**在线演示（纯前端，全部为虚构数据，不连后端）：`https://<owner>.github.io/<repo>/`**
+**在线演示（纯前端，全部为虚构数据，不连后端）：`https://noir-hedgehog.github.io/RhineHealth/`**
 演示里口令随便填，修改只保存在你自己浏览器的 localStorage，不会上传。
 
 ## 它是什么
