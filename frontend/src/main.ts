@@ -1320,13 +1320,17 @@ function bootFrame(t: number) {
     setMode("archive");
     return undefined;
   }
+  // Outside the wallpaper the opening never opens a record by itself: it
+  // settles on the array with the first file selected, before the extraction.
   if (
-    isWallpaper &&
     frozenTime === null &&
     t >= ARRAY_OPENING_END &&
-    !openingShowsDetail(
-      wallpaperHost()?.properties.openingdetail?.value,
-      !!workbench?.enabled,
+    !(
+      isWallpaper &&
+      openingShowsDetail(
+        wallpaperHost()?.properties.openingdetail?.value,
+        !!workbench?.enabled,
+      )
     )
   ) {
     setMode("archive");
