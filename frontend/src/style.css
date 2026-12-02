@@ -414,6 +414,8 @@ button {
   top: 487px;
   width: 950px;
   isolation: isolate;
+  /* Percentages resolve against the callout width for both the panel and the rule. */
+  --callout-glass-right: max(16px, calc(100% - 752px));
 }
 /* Reading surface over the archive. Keep it the only blurred layer here. */
 .archive-callout::before {
@@ -422,7 +424,7 @@ button {
   top: -30px;
   bottom: -22px;
   left: -36px;
-  right: max(16px, calc(100% - 752px));
+  right: var(--callout-glass-right);
   z-index: -1;
   pointer-events: none;
   opacity: 0;
@@ -485,6 +487,7 @@ button {
   height: 1px;
   background: #504b41;
   margin-left: 57px;
+  margin-right: calc(var(--callout-glass-right) + 42px);
   margin-top: 55px;
   position: relative;
   transform-origin: right;
